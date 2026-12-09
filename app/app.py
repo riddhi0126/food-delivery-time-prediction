@@ -2,6 +2,8 @@ import streamlit as st
 import joblib
 import os
 import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 
 # ============================================================
@@ -9,7 +11,7 @@ import pandas as pd
 # ============================================================
 
 st.set_page_config(
-    page_title="Food Delivery ML",
+    page_title="Food Delivery Time Prediction",
     page_icon="🍔",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -17,7 +19,7 @@ st.set_page_config(
 
 
 # ============================================================
-# CUSTOM CSS — Colorful Theme
+# CUSTOM CSS — Professional Navy, White & Cyan Theme
 # ============================================================
 
 st.markdown("""
@@ -28,7 +30,7 @@ st.markdown("""
    ======================================================== */
 
 .stApp {
-    background: #fbfaff;
+    background: #F1F5F9;
 }
 
 .main .block-container {
@@ -42,7 +44,7 @@ st.markdown("""
    ======================================================== */
 
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #16a34a 0%, #22c55e 50%, #65a30d 100%);
+    background: linear-gradient(180deg, #14213D 0%, #1E3A5F 55%, #0891B2 100%);
 }
 
 [data-testid="stSidebar"] * {
@@ -59,18 +61,18 @@ st.markdown("""
    ======================================================== */
 
 h1 {
-    color: #14532d !important;
+    color: #14213D !important;
     font-weight: 800 !important;
     letter-spacing: -0.5px;
 }
 
 h2 {
-    color: #15803d !important;
+    color: #0891B2 !important;
     font-weight: 700 !important;
 }
 
 h3 {
-    color: #16a34a !important;
+    color: #06B6D4 !important;
     font-weight: 700 !important;
 }
 
@@ -80,10 +82,10 @@ h3 {
 
 [data-testid="stMetric"] {
     background: white;
-    border: 1px solid #dcfce7;
+    border: 1px solid #DDE7F0;
     border-radius: 16px;
     padding: 20px;
-    box-shadow: 0 5px 18px rgba(22, 163, 74, 0.10);
+    box-shadow: 0 5px 18px rgba(20, 33, 61, 0.10);
 }
 
 [data-testid="stMetricLabel"] {
@@ -92,7 +94,7 @@ h3 {
 }
 
 [data-testid="stMetricValue"] {
-    color: #16a34a !important;
+    color: #06B6D4 !important;
     font-weight: 800;
 }
 
@@ -110,7 +112,7 @@ h3 {
 [data-testid="stWidgetLabel"] p,
 [data-testid="stWidgetLabel"] label,
 [data-testid="stWidgetLabel"] {
-    color: #14532d !important;
+    color: #14213D !important;
     font-weight: 600 !important;
     opacity: 1 !important;
     font-size: 14px !important;
@@ -125,30 +127,30 @@ div[data-baseweb="select"] div,
 div[data-baseweb="select"] > div > div,
 div[data-baseweb="select"] [class] {
     background-color: #ffffff !important;
-    border-color: #dcfce7 !important;
-    color: #14532d !important;
+    border-color: #DDE7F0 !important;
+    color: #14213D !important;
 }
 
 div[data-baseweb="select"] * {
-    color: #14532d !important;
-    fill: #14532d !important;
+    color: #14213D !important;
+    fill: #14213D !important;
 }
 
 div[data-baseweb="select"] svg {
-    color: #14532d !important;
+    color: #14213D !important;
 }
 
 div[data-testid="stNumberInput"] input {
     border-radius: 10px;
     background: white !important;
-    color: #14532d !important;
-    border: 1px solid #dcfce7 !important;
+    color: #14213D !important;
+    border: 1px solid #DDE7F0 !important;
 }
 
 div[data-testid="stNumberInput"] button {
-    background: #f0fdf4 !important;
-    color: #14532d !important;
-    border: 1px solid #dcfce7 !important;
+    background: #ECFEFF !important;
+    color: #14213D !important;
+    border: 1px solid #DDE7F0 !important;
 }
 
 /* Dropdown option list when a selectbox is opened */
@@ -157,12 +159,12 @@ ul[data-testid="stSelectboxVirtualDropdown"] {
 }
 
 ul[data-testid="stSelectboxVirtualDropdown"] li {
-    color: #14532d !important;
+    color: #14213D !important;
     background: white !important;
 }
 
 ul[data-testid="stSelectboxVirtualDropdown"] li:hover {
-    background: #f0fdf4 !important;
+    background: #ECFEFF !important;
 }
 
 /* ========================================================
@@ -176,14 +178,14 @@ ul[data-testid="stSelectboxVirtualDropdown"] li:hover {
     font-weight: 700;
     border: none;
     color: white;
-    background: linear-gradient(135deg, #16a34a, #65a30d, #0d9488);
+    background: linear-gradient(135deg, #14213D, #06B6D4, #0891B2);
     background-size: 200% 200%;
     transition: all 0.25s ease;
 }
 
 .stButton > button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 22px rgba(22, 163, 74, 0.35);
+    box-shadow: 0 8px 22px rgba(20, 33, 61, 0.35);
     background-position: 100% 50%;
 }
 
@@ -192,12 +194,12 @@ ul[data-testid="stSelectboxVirtualDropdown"] li:hover {
    ======================================================== */
 
 .hero-card {
-    background: linear-gradient(135deg, #16a34a, #22c55e 45%, #65a30d 80%, #0d9488);
+    background: linear-gradient(135deg, #14213D, #1E3A5F 45%, #06B6D4 80%, #0891B2);
     padding: 38px;
     border-radius: 24px;
     color: white;
     margin-bottom: 25px;
-    box-shadow: 0 10px 30px rgba(22, 163, 74, 0.25);
+    box-shadow: 0 10px 30px rgba(20, 33, 61, 0.25);
 }
 
 .hero-card h1 {
@@ -207,38 +209,38 @@ ul[data-testid="stSelectboxVirtualDropdown"] li:hover {
 }
 
 .hero-card p {
-    color: #ecfdf5;
+    color: #ECFEFF;
     font-size: 18px;
     line-height: 1.6;
 }
 
 .section-card {
     background: white;
-    border: 1px solid #dcfce7;
+    border: 1px solid #DDE7F0;
     border-radius: 18px;
     padding: 24px;
     margin-bottom: 20px;
-    box-shadow: 0 5px 18px rgba(22, 163, 74, 0.06);
+    box-shadow: 0 5px 18px rgba(20, 33, 61, 0.06);
 }
 
 .prediction-card {
-    background: linear-gradient(135deg, #ecfdf5, #f0fdf4, #fefce8);
-    border: 2px solid #86efac;
+    background: linear-gradient(135deg, #ECFEFF, #ECFEFF, #f8fafc);
+    border: 2px solid #67E8F9;
     border-radius: 22px;
     padding: 35px;
     text-align: center;
     margin-top: 20px;
-    box-shadow: 0 10px 30px rgba(22, 163, 74, 0.15);
+    box-shadow: 0 10px 30px rgba(20, 33, 61, 0.15);
 }
 
 .prediction-label {
-    color: #16a34a;
+    color: #06B6D4;
     font-size: 17px;
     font-weight: 700;
 }
 
 .prediction-value {
-    background: linear-gradient(135deg, #16a34a, #65a30d);
+    background: linear-gradient(135deg, #14213D, #06B6D4);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -256,9 +258,9 @@ ul[data-testid="stSelectboxVirtualDropdown"] li:hover {
     background: white;
     border-radius: 16px;
     padding: 20px;
-    border: 1px solid #dcfce7;
+    border: 1px solid #DDE7F0;
     height: 100%;
-    box-shadow: 0 5px 18px rgba(22, 163, 74, 0.06);
+    box-shadow: 0 5px 18px rgba(20, 33, 61, 0.06);
 }
 
 .feature-icon {
@@ -268,7 +270,7 @@ ul[data-testid="stSelectboxVirtualDropdown"] li:hover {
 .feature-title {
     font-size: 18px;
     font-weight: 700;
-    color: #15803d;
+    color: #0891B2;
     margin-top: 8px;
 }
 
@@ -282,8 +284,8 @@ ul[data-testid="stSelectboxVirtualDropdown"] li:hover {
     display: inline-block;
     padding: 6px 12px;
     border-radius: 20px;
-    background: linear-gradient(135deg, #dcfce7, #d9f99d);
-    color: #16a34a;
+    background: linear-gradient(135deg, #DDE7F0, #A5F3FC);
+    color: #06B6D4;
     font-size: 13px;
     font-weight: 700;
 }
@@ -360,8 +362,8 @@ with st.sidebar:
     st.markdown("""
 <div style="text-align:center; padding:15px 5px 20px;">
 <div style="font-size:42px;">🍔</div>
-<h2 style="color:white !important; margin:0; font-size:22px;">Food Delivery ML</h2>
-<p style="color:#ecfdf5; font-size:12px; margin-top:5px;">Machine Learning Dashboard</p>
+<h2 style="color:white !important; margin:0; font-size:22px;">Food Delivery Time Prediction</h2>
+<p style="color:#ECFEFF; font-size:12px; margin-top:5px;"></p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -375,9 +377,9 @@ with st.sidebar:
             "🏠 Home",
             "🔮 Prediction",
             "📊 Model Performance",
+            "📈 EDA & Visualizations",
             "🔍 Data Insights",
-            "🔵 K-Means",
-            "🟢 DBSCAN",
+            "🏆 Best Unsupervised Model",
             "🔗 Apriori"
         ],
         label_visibility="collapsed"
@@ -386,7 +388,7 @@ with st.sidebar:
     st.markdown("---")
 
     st.markdown("""
-<div style="text-align:center; color:#ecfdf5; font-size:12px; line-height:1.6;">
+<div style="text-align:center; color:#ECFEFF; font-size:12px; line-height:1.6;">
 <b>ML Project</b><br>
 Food Delivery Time Prediction<br>
 <span style="font-size:11px;">Random Forest Regression</span>
@@ -454,7 +456,7 @@ if page == "🏠 Home":
         st.markdown("""
 <div class="section-card">
 <h3>🏆 Best Algorithm</h3>
-<div style="font-size:28px; font-weight:800; background:linear-gradient(135deg,#16a34a,#65a30d); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin:15px 0;">🌲 Tuned Random Forest</div>
+<div style="font-size:28px; font-weight:800; background:linear-gradient(135deg,#14213D,#06B6D4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin:15px 0;">🌲 Tuned Random Forest</div>
 <p style="color:#64748b;">The tuned Random Forest model achieved the highest R² score and the lowest prediction error.</p>
 <hr>
 <p><b>R²:</b> 99.09%<br><b>MAE:</b> 2.63 minutes<br><b>RMSE:</b> 3.40 minutes</p>
@@ -552,7 +554,7 @@ Predict the estimated delivery time by entering the order, restaurant, rider, tr
 <div class="section-card"><h3>📦 Order Information</h3></div>
 """, unsafe_allow_html=True)
 
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3 = st.columns(3)
 
     with c1:
         order_hour = st.number_input(
@@ -577,18 +579,18 @@ Predict the estimated delivery time by entering the order, restaurant, rider, tr
         )
 
     with c3:
-        is_weekend = st.selectbox(
-            "📆 Weekend?",
-            [0, 1],
-            format_func=lambda x: "Yes" if x == 1 else "No"
-        )
-
-    with c4:
         is_festival = st.selectbox(
             "🎉 Festival?",
             [0, 1],
             format_func=lambda x: "Yes" if x == 1 else "No"
         )
+
+    # Automatically derive weekend status from the selected day.
+    is_weekend = 1 if day_of_week in ["Saturday", "Sunday"] else 0
+    st.caption(
+        f"Weekend status: {'Yes' if is_weekend else 'No'} "
+        f"(automatically determined from {day_of_week})."
+    )
 
     # --------------------------------------------------------
     # RESTAURANT INFORMATION
@@ -924,11 +926,83 @@ Compare the regression algorithms used in this project and understand why Tuned 
     # CHART
     # --------------------------------------------------------
 
-    st.subheader("📈 R² Score Comparison")
+    st.subheader("📈 Model Performance Comparison")
+    st.caption("This is a regression problem. Accuracy, precision, recall, F1-score, ROC-AUC and a confusion matrix are classification metrics, so they are not appropriate for predicting delivery time in minutes. R² is shown as a percentage-like score, but it is not classification accuracy.")
 
-    chart_data = results.set_index("Model")["R² Score"]
+    r2_chart = results.set_index("Model")[["R² Score"]] * 100
+    st.markdown("**R² score comparison (%)**")
+    st.bar_chart(r2_chart)
 
-    st.bar_chart(chart_data)
+    st.markdown("**Error comparison (lower is better)**")
+    st.bar_chart(results.set_index("Model")[["MAE", "RMSE"]])
+
+    st.markdown("**Train-test evaluation setup**")
+    st.info("The project evaluation uses a held-out test set (40,000 training rows and 10,000 test rows in the recorded experiment). The table reports test-set regression metrics.")
+
+    # --------------------------------------------------------
+    # SECTION 6: MODEL EVALUATION AND PERFORMANCE METRICS
+    # --------------------------------------------------------
+
+    st.markdown("---")
+    st.header("1. Model Evaluation and Performance Metrics")
+
+    st.markdown(
+        "This section explains how the Food Delivery Time Prediction model is evaluated, "
+        "which metrics are appropriate, and why a confusion matrix is not directly used."
+    )
+
+    with st.expander("1.1 Problem Type Identification", expanded=True):
+        st.markdown(
+            "**Problem type: Supervised Regression**\n\n"
+            "The target variable, `Time_taken_min`, is a continuous numerical value representing "
+            "delivery time in minutes. The model predicts a number rather than assigning an order "
+            "to a discrete class, so regression algorithms and regression metrics are appropriate."
+        )
+        st.write("**Selected model:** Tuned Random Forest Regressor")
+        st.write("**Prediction output:** Estimated delivery time in minutes")
+
+    with st.expander("1.2 Selection of Evaluation Metrics", expanded=True):
+        metric_col1, metric_col2, metric_col3 = st.columns(3)
+        with metric_col1:
+            st.metric("MAE", "2.63 minutes")
+        with metric_col2:
+            st.metric("RMSE", "3.40 minutes")
+        with metric_col3:
+            st.metric("R² Score", "99.09%")
+
+        st.markdown(
+            "- **Mean Absolute Error (MAE):** Average absolute difference between actual and predicted delivery times. "
+            "Lower is better. The model's MAE is about 2.63 minutes.\n"
+            "- **Root Mean Squared Error (RMSE):** Gives larger errors more influence because errors are squared before averaging. "
+            "Lower is better. The model's RMSE is about 3.40 minutes.\n"
+            "- **R² Score:** Indicates how much variation in delivery time is explained by the model relative to a mean-value baseline. "
+            "The score is about 0.9909 (99.09%). It is not classification accuracy."
+        )
+
+    with st.expander("1.3 Train-Test Split", expanded=True):
+        split_col1, split_col2 = st.columns(2)
+        with split_col1:
+            st.metric("Training Set", "40,000 rows", "80%")
+        with split_col2:
+            st.metric("Testing Set", "10,000 rows", "20%")
+        st.markdown(
+            "The cleaned dataset contains 50,000 rows. An 80:20 split was used in the recorded experiment: "
+            "the training set is used to fit the model, while the held-out test set evaluates performance on unseen data. "
+            "The test set should not be used to train or tune the final model."
+        )
+
+    with st.expander("1.4 Confusion Matrix", expanded=True):
+        st.warning(
+            "A confusion matrix is not directly applicable to this project because delivery time is a continuous regression target, "
+            "not a set of classes. Using a confusion matrix on raw minute predictions would be misleading."
+        )
+        st.markdown(
+            "Confusion matrices are normally used for classification tasks, where actual and predicted labels such as "
+            "`On-time` and `Delayed` can be compared. If the project is later changed to predict delivery categories, "
+            "such as `Fast`, `Normal`, and `Late`, those categories must first be clearly defined and a separate "
+            "classification evaluation can then use a confusion matrix. The current regression model is correctly evaluated "
+            "using MAE, RMSE and R²."
+        )
 
     # --------------------------------------------------------
     # CONCLUSION
@@ -940,6 +1014,147 @@ Compare the regression algorithms used in this project and understand why Tuned 
 <p style="color:#64748b; font-size:16px; line-height:1.7;">The <b>Tuned Random Forest</b> model achieved the best performance with an R² score of <b>99.09%</b>, MAE of <b>2.63 minutes</b>, and RMSE of <b>3.40 minutes</b>.</p>
 </div>
 """, unsafe_allow_html=True)
+
+
+# ============================================================
+# EDA & VISUALIZATIONS PAGE
+# ============================================================
+
+elif page == "📈 EDA & Visualizations":
+
+    st.title("📈 Exploratory Data Analysis (EDA)")
+    st.markdown("Explore the dataset using statistical summaries, univariate analysis, bivariate analysis, correlation analysis, Matplotlib and Seaborn.")
+
+    # Try common project locations without changing the existing model path.
+    candidate_paths = [
+        # Your actual dataset location and filename:
+        os.path.join(BASE_DIR, "..", "dataset", "Food_Delivery_Time_Predictions.csv"),
+        # Fallback locations, in case the dataset is moved later:
+        os.path.join(BASE_DIR, "..", "data", "food_delivery.csv"),
+        os.path.join(BASE_DIR, "..", "data", "food_delivery_dataset.csv"),
+        os.path.join(BASE_DIR, "..", "dataset", "food_delivery.csv"),
+        os.path.join(BASE_DIR, "..", "Food_Delivery_Time_Prediction.csv"),
+        os.path.join(BASE_DIR, "..", "data.csv"),
+    ]
+    dataset_path = next((os.path.abspath(x) for x in candidate_paths if os.path.isfile(os.path.abspath(x))), None)
+
+    if dataset_path is None:
+        st.warning("Dataset CSV was not found automatically. Place your dataset in the project's data folder and name it food_delivery.csv, or update candidate_paths in app.py to match its actual filename.")
+        st.info("The model comparison and best-model pages work independently. EDA charts need the original dataset CSV; the trained .pkl model alone does not contain the full dataset for these analyses.")
+    else:
+        @st.cache_data
+        def load_eda_data(path):
+            return pd.read_csv(path)
+
+        eda_df = load_eda_data(dataset_path)
+        st.caption(f"Dataset loaded: {os.path.basename(dataset_path)} | Rows: {eda_df.shape[0]:,} | Columns: {eda_df.shape[1]}")
+
+        st.subheader("1. Statistical Summary")
+        st.dataframe(eda_df.describe(include="all").transpose(), use_container_width=True)
+
+        numeric_df = eda_df.select_dtypes(include="number")
+        categorical_df = eda_df.select_dtypes(exclude="number")
+
+        st.subheader("2. Univariate Analysis")
+        if not numeric_df.empty:
+            selected_numeric = st.selectbox("Choose a numeric feature", numeric_df.columns.tolist(), key="eda_uni_numeric")
+            fig, ax = plt.subplots(figsize=(9, 4))
+            sns.histplot(data=eda_df, x=selected_numeric, kde=True, ax=ax, color="#0891B2")
+            ax.set_title(f"Distribution of {selected_numeric}")
+            ax.set_xlabel(selected_numeric)
+            st.pyplot(fig)
+            plt.close(fig)
+        if not categorical_df.empty:
+            selected_category = st.selectbox("Choose a categorical feature", categorical_df.columns.tolist(), key="eda_uni_category")
+            counts = eda_df[selected_category].astype(str).value_counts().head(15)
+            fig, ax = plt.subplots(figsize=(10, 4))
+            sns.barplot(x=counts.values, y=counts.index, ax=ax, color="#1E3A5F")
+            ax.set_title(f"Top categories in {selected_category}")
+            ax.set_xlabel("Count")
+            st.pyplot(fig)
+            plt.close(fig)
+
+        st.subheader("3. Bivariate Analysis")
+        if len(numeric_df.columns) >= 2:
+            bx1, bx2 = st.columns(2)
+            with bx1:
+                x_feature = st.selectbox("Scatter plot — X-axis", numeric_df.columns.tolist(), index=0, key="eda_bi_x")
+            with bx2:
+                y_default = numeric_df.columns.tolist().index("Time_taken_min") if "Time_taken_min" in numeric_df.columns else min(1, len(numeric_df.columns) - 1)
+                y_feature = st.selectbox("Scatter plot — Y-axis", numeric_df.columns.tolist(), index=y_default, key="eda_bi_y")
+
+            # Scatter plot: sample large datasets for responsive rendering.
+            plot_df = eda_df[[x_feature, y_feature]].dropna()
+            if len(plot_df) > 5000:
+                plot_df = plot_df.sample(5000, random_state=42)
+            fig, ax = plt.subplots(figsize=(10, 5))
+            sns.scatterplot(data=plot_df, x=x_feature, y=y_feature, alpha=0.5, s=28, ax=ax, color="#0891B2")
+            ax.set_title(f"Scatter Plot: {x_feature} vs {y_feature}")
+            ax.grid(alpha=0.2)
+            st.pyplot(fig, use_container_width=True)
+            plt.close(fig)
+            st.caption("For readability, scatter plots use up to 5,000 randomly sampled rows when the dataset is larger.")
+
+            st.markdown("**Additional numeric relationship graphs**")
+            g1, g2 = st.columns(2)
+            with g1:
+                box_feature = st.selectbox("Box plot feature", numeric_df.columns.tolist(), index=y_default, key="eda_box_feature")
+                fig, ax = plt.subplots(figsize=(7, 4))
+                sns.boxplot(data=eda_df, y=box_feature, ax=ax, color="#0891B2")
+                ax.set_title(f"Box Plot: {box_feature}")
+                st.pyplot(fig, use_container_width=True)
+                plt.close(fig)
+            with g2:
+                hist_feature = st.selectbox("KDE / density feature", numeric_df.columns.tolist(), index=y_default, key="eda_kde_feature")
+                fig, ax = plt.subplots(figsize=(7, 4))
+                sns.kdeplot(data=eda_df, x=hist_feature, fill=True, ax=ax, color="#1E3A5F")
+                ax.set_title(f"Density Plot: {hist_feature}")
+                st.pyplot(fig, use_container_width=True)
+                plt.close(fig)
+
+            if not categorical_df.empty:
+                st.markdown("**Categorical vs numeric comparison**")
+                cat_options = categorical_df.columns.tolist()
+                target_options = numeric_df.columns.tolist()
+                cat1, cat2 = st.columns(2)
+                with cat1:
+                    category_feature = st.selectbox("Category feature", cat_options, key="eda_cat_numeric_category")
+                with cat2:
+                    value_feature = st.selectbox("Numeric feature", target_options, index=y_default, key="eda_cat_numeric_value")
+                category_plot_df = eda_df[[category_feature, value_feature]].dropna().copy()
+                top_categories = category_plot_df[category_feature].astype(str).value_counts().head(10).index
+                category_plot_df[category_feature] = category_plot_df[category_feature].astype(str)
+                category_plot_df = category_plot_df[category_plot_df[category_feature].isin(top_categories)]
+                fig, ax = plt.subplots(figsize=(10, 5))
+                sns.boxplot(data=category_plot_df, x=category_feature, y=value_feature, ax=ax, color="#0891B2")
+                ax.set_title(f"{value_feature} by {category_feature} (top 10 categories)")
+                ax.tick_params(axis="x", rotation=35)
+                st.pyplot(fig, use_container_width=True)
+                plt.close(fig)
+        else:
+            st.info("At least two numeric columns are required for numeric relationship graphs.")
+
+        st.subheader("4. Correlation Analysis")
+        if len(numeric_df.columns) >= 2:
+            corr = numeric_df.corr(numeric_only=True)
+            fig, ax = plt.subplots(figsize=(min(12, 1 + len(corr.columns)), min(9, 1 + len(corr.columns) * 0.65)))
+            sns.heatmap(corr, cmap="Blues", annot=len(corr.columns) <= 10, fmt=".2f", linewidths=0.4, ax=ax)
+            ax.set_title("Correlation Heatmap")
+            st.pyplot(fig)
+            plt.close(fig)
+        else:
+            st.info("At least two numeric columns are required for correlation analysis.")
+
+        st.subheader("5. Target Distribution (when available)")
+        target_col = "Time_taken_min" if "Time_taken_min" in eda_df.columns else None
+        if target_col:
+            fig, ax = plt.subplots(figsize=(9, 4))
+            sns.histplot(data=eda_df, x=target_col, kde=True, ax=ax, color="#1E3A5F")
+            ax.set_title("Distribution of Delivery Time")
+            st.pyplot(fig)
+            plt.close(fig)
+        else:
+            st.caption("A Time_taken_min column was not found, so the delivery-time target plot was skipped.")
 
 
 # ============================================================
@@ -1032,12 +1247,12 @@ Explore the features that contribute most strongly to the Random Forest model's 
 # K-MEANS PAGE
 # ============================================================
 
-elif page == "🔵 K-Means":
+elif page == "🏆 Best Unsupervised Model":
 
-    st.title("🔵 K-Means Clustering")
+    st.title("🏆 Best Unsupervised Model: K-Means")
 
     st.markdown("""
-K-Means groups delivery orders into four profiles based on rider, restaurant, preparation, distance, traffic and speed characteristics.
+K-Means is selected as the best unsupervised technique for this project because its four recorded clusters provide more balanced and interpretable delivery profiles than the recorded DBSCAN result. The comparison below uses the available recorded outputs; it does not claim a silhouette score because that score was not supplied.
 """)
 
     cluster_data = pd.DataFrame(
@@ -1090,10 +1305,24 @@ K-Means groups delivery orders into four profiles based on rider, restaurant, pr
     st.markdown("<br>", unsafe_allow_html=True)
 
     # --------------------------------------------------------
+    # UNSUPERVISED METHOD COMPARISON
+    # --------------------------------------------------------
+
+    st.subheader("📊 Unsupervised Method Comparison")
+    comparison = pd.DataFrame({
+        "Method": ["K-Means", "DBSCAN"],
+        "Clusters Found": [4, 2],
+        "Noise Points": [0, 44],
+    }).set_index("Method")
+    st.bar_chart(comparison)
+    st.caption("Recorded comparison: K-Means produced four usable delivery profiles. DBSCAN produced one very large cluster, one cluster of only three points, and 44 noise points. These outputs favor K-Means for interpretability in this project.")
+    st.success("Best unsupervised model selected: K-Means. The detailed results below focus on K-Means only.")
+
+    # --------------------------------------------------------
     # TABLE
     # --------------------------------------------------------
 
-    st.subheader("📋 Cluster Summary")
+    st.subheader("📋 K-Means Cluster Summary")
 
     st.dataframe(
         cluster_data,
@@ -1280,7 +1509,7 @@ Apriori was used to discover relationships between delivery attributes such as w
     st.markdown("""
 <div class="prediction-card">
 <div class="prediction-label">🏆 STRONGEST EXAMPLE ASSOCIATION</div>
-<div style="background:linear-gradient(135deg,#16a34a,#65a30d); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:28px; font-weight:800; margin:15px;">Clear Weather → Low Traffic</div>
+<div style="background:linear-gradient(135deg,#14213D,#06B6D4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:28px; font-weight:800; margin:15px;">Clear Weather → Low Traffic</div>
 <div class="prediction-subtitle">Positive association between clear weather and low traffic.</div>
 </div>
 """, unsafe_allow_html=True)
@@ -1366,9 +1595,9 @@ Apriori was used to discover relationships between delivery attributes such as w
 
 st.markdown("""
 <div class="footer">
-<hr style="border:0;border-top:1px solid #dcfce7;">
+<hr style="border:0;border-top:1px solid #DDE7F0;">
 <b>🍔 Food Delivery Time Prediction</b><br>
 Machine Learning & Data Mining Project<br>
 Tuned Random Forest • K-Means • DBSCAN • Apriori
 </div>
-""", unsafe_allow_html=True)
+""", unsafe_allow_html=True) 
